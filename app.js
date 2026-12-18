@@ -116,7 +116,7 @@ var LESSONS={
     {type:'steps', title:'Estimate – Multiply – Place the point – Check', problem:'235.4 × 6',
      column:['  235.4','×     6','───────',' 1412.4'],
      steps:[
-       ['Estimate','235 × 6 = 1410. One item costs 235.4 and I buy 6 — so the answer must be BIGGER than 235.4.'],
+       ['Estimate','235 × 6 = 1410. 235.4 is a little more than 235, so the answer must be a little BIGGER than 1410.'],
        ['Ignore the point','2354 × 6 = 14124'],
        ['Count decimal places','235.4 has 1 decimal place, so the product has 1:  1412.4'],
        ['Check','1412.4 is close to my estimate 1410 ✓']
@@ -151,6 +151,10 @@ var LESSONS={
     {q:'Which is the best estimate for 19.8 × 4?', options:['8','80','800','76'], answer:1,
      why:['Too small — 19.8 is close to 20.','','Too big — 20 × 4 = 80.','76 is not an estimate from rounding — round 19.8 to 20.'],
      ok:'19.8 ≈ 20, and 20 × 4 = 80. (Exact answer 79.2.)'}
+  ],
+  cfuType:[
+    {q:'2.35 × 4 = ?', key:9.4, a:'235 × 4 = 940 → 2 decimal places → 9.40 = 9.4'},
+    {q:'A notebook costs AED 1.75. What do 6 notebooks cost?', key:10.5, a:'175 × 6 = 1050 → 2 decimal places → AED 10.50'}
   ],
   youdo:{
     help:'EST first · multiply as whole numbers · count the decimal places in the question · put the same number in the answer.\nExample: 3.2 × 4 → 32 × 4 = 128 → 1 decimal place → 12.8',
@@ -259,6 +263,10 @@ var LESSONS={
      why:['Multiplying by a number less than 1 makes it smaller.','','Only × 1 keeps a number the same.','7.5 is much bigger than 1, so the answer is bigger than 0.8.'],
      ok:'0.8 is less than 1, so the product is smaller than 7.5:  7.5 × 0.8 = 6.'}
   ],
+  cfuType:[
+    {q:'0.6 × 0.3 = ?', key:0.18, a:'6 × 3 = 18 → 1 + 1 = 2 decimal places → 0.18'},
+    {q:'2.5 × 0.4 = ?', key:1, a:'25 × 4 = 100 → 2 decimal places → 1.00 = 1'}
+  ],
   youdo:{
     help:'Multiply as whole numbers, then count ALL the decimal places in both numbers.\nExample: 0.8 × 0.5 → 8 × 5 = 40 → 2 decimal places → 0.40 = 0.4',
     ready:[
@@ -361,6 +369,10 @@ var LESSONS={
     {q:'Which plan is within $35?', options:['Return bus + 3D ticket + glasses + large combo','Return bus + child ticket + medium combo','Return bus + 3D ticket + glasses + medium combo','None of these'], answer:1,
      why:['4.10 + 19.00 + 1.00 + 15.20 = $39.30 — over budget.','','4.10 + 19.00 + 1.00 + 13.00 = $37.10 — over budget.','One plan does fit — check them again.'],
      ok:'4.10 + 16.00 + 13.00 = $33.10 — within $35, change $1.90.'}
+  ],
+  cfuType:[
+    {q:'Return bus fare + child ticket + ice cream. What is the total?', key:23.90, a:'4.10 + 16.00 + 3.80 = $23.90'},
+    {q:'How much change from $35 if you spend $23.90?', key:11.10, a:'35.00 − 23.90 = $11.10'}
   ],
   youdo:{
     help:'Line up the decimal points. Write $ amounts with 2 decimal places.\nChecklist: bus fare × 2 · ticket (+ glasses if 3D) · food / drink · total ≤ $35 · change = 35 − total',
@@ -1473,7 +1485,7 @@ function stageWedo(){
   var W=L.wedo;
   var items=W.items.map(function(it,i){ return qItem(reg('wd'+i,it),it,String.fromCharCode(97+i)+')'); }).join('');
   return '<div class="slide">'+head('3','We Do — solve together','teal')+
-  '<div class="slide-body"><span class="stage-pill">With your partner · Cold Call</span>'+
+  '<div class="slide-body"><span class="stage-pill">With your partner</span>'+
   '<p>'+esc(W.intro)+'</p>'+priceTable()+items+
   '<div class="frames">'+esc(W.note)+'</div>'+
   (S.presenting?'':nextBtn('wedoNext'))+crest()+'</div></div>';
@@ -1488,13 +1500,19 @@ function stageCfu(){
       return '<button type="button" class="choice'+(done?' locked':'')+'" data-grp="cfu'+qi+'" data-oi="'+oi+'"'+(done?' disabled':'')+'><span class="k">'+String.fromCharCode(65+pos)+'</span><span>'+esc(it.options[oi])+'</span></button>';
     }).join('')+'</div><div class="mq-fb" id="cfu'+qi+'_fb"></div>'+(S.presenting?'<div class="pans"><b>Answer:</b> '+esc(it.options[it.answer])+' — '+esc(it.ok)+'</div>':'')+'</div>';
   }).join('');
+  QREG={};
+  var typed=(L.cfuType||[]).map(function(it,i){ var id='cft'+i; reg(id,it,'exit');
+    return qItem(id,it,String(L.cfu.length+i+1)+'.',{noCheck:true,cls:'cfu-typed'}); }).join('');
+  if(typed) qs+='<p style="font-weight:700;margin:18px 0 4px">Type your answer — no choices this time:</p>'+typed;
   return '<div class="slide">'+head('4','Check for understanding','gold2')+
   '<div class="slide-body"><span class="stage-pill">One try · this sets your path for You Do</span>'+
-  '<p>Answer all four. Be ready to explain what mistake leads to each wrong answer.</p>'+qs+
+  '<p>Answer all '+cfuMax()+' questions. Be ready to explain what mistake leads to each wrong answer.</p>'+qs+
   (S.presenting?'':(done?'':'<button class="btn" id="cfuCheck">Check my answers</button>')+'<div class="fb" id="cfuFb"></div>'+nextBtn('cfuNext','Go to You Do &#8594;',!done))+
   crest()+'</div></div>';
 }
-function placeByCfu(score){ return score>=4?'go':(score<=1?'ready':'steady'); }
+function cfuMax(){ return L.cfu.length+(L.cfuType||[]).length; }
+/* 6 questions: 5–6 → Go · 3–4 → Steady · 0–2 → Ready (scales if the count changes) */
+function placeByCfu(score){ var mx=cfuMax(); return score>=mx-1?'go':(score<=Math.floor(mx/3)?'ready':'steady'); }
 function showCfuResult(){
   L.cfu.forEach(function(it,qi){
     var pick=S.answers['pick_cfu'+qi]; pick=pick!=null?parseInt(pick,10):null;
@@ -1506,8 +1524,11 @@ function showCfuResult(){
     var fb=el('cfu'+qi+'_fb'), ok=pick===it.answer;
     if(fb){ fb.className='mq-fb show '+(ok?'ok':'no'); fb.innerHTML=ok?('<b>✓</b> '+esc(it.ok)):('<b>✗</b> '+esc(it.why[pick]||'')+' '+esc(it.ok)); }
   });
+  (L.cfuType||[]).forEach(function(it,i){ var id='cft'+i; markItem(id,true);
+    var inp=el(id); if(inp) inp.disabled=true;
+    var fb=el(id+'_fb'); if(fb&&S.answers[id+'_m']!=='ok'){ fb.className='mq-fb show no'; fb.innerHTML='<b>✗</b> Answer: '+esc(it.a); } });
   var f=el('cfuFb');
-  if(f){ f.className='fb show info'; f.innerHTML='<b>Your score: '+S.cfuScore+' / '+L.cfu.length+'.</b> '+pathLine(); }
+  if(f){ f.className='fb show info'; f.innerHTML='<b>Your score: '+S.cfuScore+' / '+cfuMax()+'.</b> '+pathLine(); }
 }
 function pathLine(){
   if(S.teacherSet) return 'Your teacher has put you on the <b>'+esc(tierOf(S.tier))+'</b> path.';
@@ -1612,7 +1633,7 @@ function certificateHTML(){
     '<div class="cert-rule thick"></div>'+
     line('Route',esc(tierOf(S.tier)))+
     line('Do Now',dnScore()+' / 30')+
-    line('Check for understanding',(S.cfuScore!=null?S.cfuScore:'–')+' / '+L.cfu.length)+
+    line('Check for understanding',(S.cfuScore!=null?S.cfuScore:'–')+' / '+cfuMax())+
     line('You Do',yd.txt)+
     line('Exit ticket',(S.exitScore!=null?S.exitScore+' / '+L.exit.length+' · '+exitGroup(S.exitScore,L.exit.length):'–'))+
     '<div class="cert-rule"></div><div class="cert-serv">I can: '+esc(L.lo)+'</div>'+
@@ -1678,8 +1699,10 @@ function wireStage(stage){
     if(S.cfuScore!=null) showCfuResult();
     on('cfuCheck',function(){
       var miss=[]; L.cfu.forEach(function(it,qi){ if(S.answers['pick_cfu'+qi]==null) miss.push(qi+1); });
+      (L.cfuType||[]).forEach(function(it,i){ if(!String(S.answers['cft'+i]||'').trim()) miss.push(L.cfu.length+i+1); });
       if(miss.length){ var f=el('cfuFb'); f.className='fb show no'; f.textContent='Answer every question first (missing: '+miss.join(', ')+').'; return; }
       var sc=0; L.cfu.forEach(function(it,qi){ if(parseInt(S.answers['pick_cfu'+qi],10)===it.answer) sc++; });
+      (L.cfuType||[]).forEach(function(it,i){ if(markItem('cft'+i,true)) sc++; });
       S.cfuScore=sc; S.recTier=placeByCfu(sc); S.placed=true;
       if(!S.teacherSet) S.tier=S.recTier;
       this.style.display='none'; showCfuResult(); saveStudent();
@@ -1727,7 +1750,7 @@ function openTierPicker(){
   }).join('');
   var ov=document.createElement('div'); ov.className='tier-overlay'; ov.id='tierOverlay';
   ov.innerHTML='<div class="tier-panel"><h3>Choose your route</h3>'+
-    (S.cfuScore!=null?'<div class="score-box"><div class="score-num">'+S.cfuScore+' / '+L.cfu.length+'</div><div class="score-lab">your Check score</div></div>':'')+
+    (S.cfuScore!=null?'<div class="score-box"><div class="score-num">'+S.cfuScore+' / '+cfuMax()+'</div><div class="score-lab">your Check score</div></div>':'')+
     '<p class="muted" style="margin:2px 0 12px">Your Check suggests <b>'+esc(tierOf(rec))+'</b>. Pick the route that will stretch you — you can move up any time.</p>'+
     '<div class="tier-cards">'+cards+'</div><div class="btn-row"><span class="sp"></span><button class="btn" id="tierDone">Use this route</button></div></div>';
   document.body.appendChild(ov);
@@ -1939,7 +1962,7 @@ function paintDashboard(rows){
     var ex=r.exitScore!=null?('<span class="flag '+(r.exitScore>=L.exit.length?'ok':(r.exitScore>=L.exit.length-1?'push':'warn'))+'">'+r.exitScore+'/'+L.exit.length+'</span>'):'–';
     return '<tr><td class="name tnum" style="letter-spacing:.08em">'+esc(r.code2||'—')+'</td><td>'+sel+'</td>'+
       '<td class="tnum">'+(r.donow!=null&&r.answers&&r.answers.dn_reveal?r.donow+'/30':'–')+'</td>'+
-      '<td class="tnum">'+(r.cfuScore!=null?r.cfuScore+'/'+L.cfu.length:'–')+'</td>'+
+      '<td class="tnum">'+(r.cfuScore!=null?r.cfuScore+'/'+cfuMax():'–')+'</td>'+
       '<td>'+esc(STAGE_LABEL[r.stage]||'Joining')+'</td><td class="tnum">'+esc(r.youdo||'–')+'</td><td>'+ex+'</td>'+
       '<td><span class="mini"><i style="width:'+(r.percent||0)+'%"></i></span> <span class="tnum">'+(r.percent||0)+'%</span></td>'+
       '<td><button class="row-del" data-id="'+esc(r._id||'')+'" data-name="'+esc(r.code2||'')+'" title="Remove this entry">✕</button></td></tr>';
@@ -1964,6 +1987,13 @@ function analyticsPanel(rows){
     var top=null,tn=0; for(var w in wrong){ if(wrong[w]>tn){tn=wrong[w];top=w;} }
     out+='<div class="an-row"><div class="an-name">Check Q'+(qi+1)+': '+esc(it.q)+'</div><div class="an-avg"><b>'+Math.round(right/att.length*100)+'%</b> correct · '+att.length+'</div>'+
       '<div class="an-wrong">'+(top!=null?'Common wrong: <b>'+esc(it.options[top])+'</b> ('+tn+') — '+esc(it.why[top]||''):'<span class="muted">no wrong answers</span>')+'</div></div>';
+  });
+  (L.cfuType||[]).forEach(function(it,i){
+    var att=rows.filter(function(r){return r.cfuScore!=null&&r.answers;}); if(!att.length) return;
+    var right=att.filter(function(r){return r.answers['cft'+i+'_m']==='ok';}).length;
+    var wrongs=att.filter(function(r){return r.answers['cft'+i+'_m']!=='ok';}).map(function(r){return String(r.answers['cft'+i]||'').trim();}).filter(Boolean);
+    out+='<div class="an-row"><div class="an-name">Check Q'+(L.cfu.length+i+1)+' (typed): '+esc(it.q)+'</div><div class="an-avg"><b>'+Math.round(right/att.length*100)+'%</b> correct · '+att.length+'</div>'+
+      '<div class="an-wrong">'+(wrongs.length?'Wrong answers typed: <b>'+esc(wrongs.slice(0,6).join(' · '))+'</b> — answer '+esc(it.a):'<span class="muted">no wrong answers</span>')+'</div></div>';
   });
   var ex=rows.filter(function(r){return r.exitScore!=null;});
   if(ex.length){
