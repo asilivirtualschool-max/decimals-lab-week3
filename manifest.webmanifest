@@ -1,0 +1,20 @@
+{
+  "name": "Decimals Lab — Week 3",
+  "short_name": "Decimals W3",
+  "description": "PYP 5 Maths, Term 3 Week 3 — multiplying decimals. Ready / Steady / Go routes. Students join with an anonymous code.",
+  "id": "/decimals-lab-week3/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#222F62",
+  "theme_color": "#222F62",
+  "lang": "en",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
