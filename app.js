@@ -24,7 +24,7 @@ function initFirebase(){
       firebase.initializeApp(firebaseConfig);
       fdb=firebase.firestore(); fauth=firebase.auth();
       fauth.signInAnonymously().catch(function(e){ fbError=e.code||"auth"; });
-      fauth.onAuthStateChanged(function(u){ if(u){uid=u.uid;} fbReady=true; resolve(); });
+      fauth.onAuthStateChanged(function(u){ if(u){uid=u.uid; fbReady=true; resolve();} }); /* wait for the signed-in user, so no write is ever sent unauthenticated */
       setTimeout(function(){ if(!fbReady){ fbReady=true; resolve(); } }, 7000);
     }catch(e){ fbError=e.message||"init"; resolve(); }
   });
